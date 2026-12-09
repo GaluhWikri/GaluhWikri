@@ -1,22 +1,16 @@
 name: GitHub Snake Game
 
-
-
 on:
 
-  # Schedule the workflow to run daily at midnight UTC
+  # Refresh the snake a few times a day so recent commits show up sooner
 
   schedule:
 
-    - cron: "0 0 * * *"
-
-
+    - cron: "0 */6 * * *"
 
   # Allow manual triggering of the workflow
 
   workflow_dispatch:
-
-
 
   # Trigger the workflow on pushes to the main branch
 
@@ -26,7 +20,9 @@ on:
 
       - main
 
+permissions:
 
+  contents: write
 
 jobs:
 
@@ -36,17 +32,13 @@ jobs:
 
     timeout-minutes: 10
 
-
-
     steps:
 
       # Step 1: Checkout the repository
 
       - name: Checkout Repository
 
-        uses: actions/checkout@v3
-
-
+        uses: actions/checkout@v5
 
       # Step 2: Generate the snake animations
 
@@ -60,7 +52,10 @@ jobs:
 
           github_user_name: ${{ github.repository_owner }}
 
-
+          # A personal access token with the `read:user` scope is required for
+          # private contributions to appear. The built-in token only sees public
+          # contributions, so the snake stays empty on private-only days.
+          github_token: ${{ secrets.SNK_PAT || github.token }}
 
           # Define the output files and their configurations
 
@@ -72,17 +67,11 @@ jobs:
 
             dist/ocean.gif?color_snake=orange&color_dots=#bfd6f6,#8dbdff,#64a1f4,#4b91f1,#3c7dd9
 
-        env:
-
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-
-
       # Step 3: Deploy the generated files to the 'output' branch
 
       - name: Deploy to Output Branch
 
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
 
         with:
 
