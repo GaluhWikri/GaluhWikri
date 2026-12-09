@@ -52,10 +52,11 @@ jobs:
 
           github_user_name: ${{ github.repository_owner }}
 
-          # A personal access token with the `read:user` scope is required for
-          # private contributions to appear. The built-in token only sees public
-          # contributions, so the snake stays empty on private-only days.
-          github_token: ${{ secrets.SNK_PAT || github.token }}
+          # Private contributions show up as long as "Include private
+          # contributions on my profile" is enabled in the account settings.
+          # No personal access token is required.
+
+          github_token: ${{ github.token }}
 
           # Define the output files and their configurations
 
